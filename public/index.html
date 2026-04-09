@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Axure Host - 原型管理</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f6fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e8e8f0;
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    header h1 span {
+      color: #5c6bc0;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 24px;
+    }
+
+    /* 上传区 */
+    .upload-section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+
+    .upload-section h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #1a1a2e;
+    }
+
+    .upload-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #dde1f0;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .name-input:focus { border-color: #5c6bc0; }
+
+    .drop-zone {
+      border: 2px dashed #c5cae9;
+      border-radius: 10px;
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .2s;
+      background: #fafbff;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: #5c6bc0;
+      background: #ede7f6;
+    }
+
+    .drop-zone .icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+    }
+
+    .drop-zone p {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 4px;
+    }
+
+    .drop-zone .hint {
+      font-size: 12px;
+      color: #aaa;
+    }
+
+    .drop-zone input[type=file] { display: none; }
+
+    .selected-file {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #ede7f6;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #5c6bc0;
+    }
+
+    .selected-file.show { display: flex; }
+
+    .selected-file button {
+      margin-left: auto;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #999;
+      font-size: 16px;
+    }
+
+    .progress-wrap {
+      display: none;
+      height: 6px;
+      background: #e8e8f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-wrap.show { display: block; }
+
+    .progress-bar {
+      height: 100%;
+      background: #5c6bc0;
+      border-radius: 3px;
+      transition: width .3s;
+      width: 0%;
+    }
+
+    .upload-btn {
+      padding: 11px 28px;
+      background: #5c6bc0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      align-self: flex-start;
+      transition: background .2s;
+    }
+
+    .upload-btn:hover { background: #3f51b5; }
+    .upload-btn:disabled { background: #b0b8e8; cursor: not-allowed; }
+
+    .toast {
+      display: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .toast.success { display: block; background: #e8f5e9; color: #2e7d32; }
+    .toast.error   { display: block; background: #fce4ec; color: #c62828; }
+
+    /* 项目列表 */
+    .projects-section h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: #1a1a2e;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-name {
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: #999;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn-link {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      background: #5c6bc0;
+      color: #fff;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background .2s;
+    }
+
+    .btn-link:hover { background: #3f51b5; }
+
+    .btn-copy {
+      padding: 8px 12px;
+      background: #f0f1fa;
+      color: #5c6bc0;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .btn-copy:hover { background: #e3e5f5; }
+
+    .btn-del {
+      padding: 8px 12px;
+      background: #fff0f0;
+      color: #e53935;
+      border: none;
+      border-radius: 7px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .btn-del:hover { background: #fce4ec; }
+
+    .empty {
+      text-align: center;
+      padding: 60px 24px;
+      color: #bbb;
+      font-size: 14px;
+    }
+
+    .loading { text-align: center; padding: 40px; color: #bbb; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Axure <span>Host</span></h1>
+</header>
+
+<div class="container">
+  <!-- 上传区 -->
+  <div class="upload-section">
+    <h2>上传原型</h2>
+    <div class="upload-form">
+      <input class="name-input" type="text" id="projectName" placeholder="项目名称（留空则使用文件名）">
+
+      <div class="drop-zone" id="dropZone">
+        <div class="icon">📦</div>
+        <p>拖拽 Axure 导出的 zip 文件到这里</p>
+        <p class="hint">或点击选择文件 · 最大 200MB</p>
+        <input type="file" id="fileInput" accept=".zip">
+      </div>
+
+      <div class="selected-file" id="selectedFile">
+        <span>📄</span>
+        <span id="selectedFileName"></span>
+        <button onclick="clearFile()" title="清除">✕</button>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+
+      <button class="upload-btn" id="uploadBtn" onclick="doUpload()">上传</button>
+    </div>
+  </div>
+
+  <!-- 项目列表 -->
+  <div class="projects-section">
+    <h2>已上传的原型</h2>
+    <div id="projectList" class="loading">加载中…</div>
+  </div>
+</div>
+
+<script>
+  let selectedFile = null;
+
+  // 拖拽上传
+  const dropZone = document.getElementById('dropZone');
+  const fileInput = document.getElementById('fileInput');
+
+  dropZone.addEventListener('click', () => fileInput.click());
+
+  dropZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    dropZone.classList.add('drag-over');
+  });
+
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) setFile(file);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) setFile(fileInput.files[0]);
+  });
+
+  function setFile(file) {
+    if (!file.name.toLowerCase().endsWith('.zip')) {
+      showToast('只支持 .zip 文件', 'error');
+      return;
+    }
+    selectedFile = file;
+    document.getElementById('selectedFileName').textContent = file.name;
+    document.getElementById('selectedFile').classList.add('show');
+  }
+
+  function clearFile() {
+    selectedFile = null;
+    fileInput.value = '';
+    document.getElementById('selectedFile').classList.remove('show');
+  }
+
+  // 上传
+  async function doUpload() {
+    if (!selectedFile) {
+      showToast('请先选择 zip 文件', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('uploadBtn');
+    const progressWrap = document.getElementById('progressWrap');
+    const progressBar = document.getElementById('progressBar');
+
+    btn.disabled = true;
+    progressWrap.classList.add('show');
+    progressBar.style.width = '0%';
+    hideToast();
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+    const name = document.getElementById('projectName').value.trim();
+    if (name) formData.append('name', name);
+
+    try {
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '/api/upload');
+
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable) {
+            progressBar.style.width = Math.round(e.loaded / e.total * 90) + '%';
+          }
+        };
+
+        xhr.onload = () => {
+          progressBar.style.width = '100%';
+          if (xhr.status === 200) {
+            resolve(JSON.parse(xhr.responseText));
+          } else {
+            try {
+              reject(new Error(JSON.parse(xhr.responseText).error));
+            } catch {
+              reject(new Error('上传失败'));
+            }
+          }
+        };
+
+        xhr.onerror = () => reject(new Error('网络错误'));
+        xhr.send(formData);
+      }).then(data => {
+        showToast(`上传成功！分享链接已复制到剪贴板`, 'success');
+        navigator.clipboard.writeText(data.shareUrl).catch(() => {});
+        clearFile();
+        document.getElementById('projectName').value = '';
+        loadProjects();
+      });
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      setTimeout(() => {
+        progressWrap.classList.remove('show');
+        progressBar.style.width = '0%';
+      }, 800);
+    }
+  }
+
+  // 加载项目列表
+  async function loadProjects() {
+    const container = document.getElementById('projectList');
+    try {
+      const res = await fetch('/api/projects');
+      const projects = await res.json();
+
+      if (projects.length === 0) {
+        container.innerHTML = '<div class="empty">还没有上传任何原型</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      container.className = 'projects-grid';
+
+      projects.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-name" title="${esc(p.name)}">${esc(p.name)}</div>
+          <div class="card-meta">上传于 ${p.created_at}</div>
+          <div class="card-actions">
+            <a class="btn-link" href="${esc(p.shareUrl)}" target="_blank">查看原型</a>
+            <button class="btn-copy" onclick="copyLink('${esc(p.shareUrl)}', this)">复制链接</button>
+            <button class="btn-del" onclick="deleteProject('${esc(p.id)}', '${esc(p.name)}', this)">删除</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    } catch {
+      container.innerHTML = '<div class="empty">加载失败，请刷新页面</div>';
+    }
+  }
+
+  function copyLink(url, btn) {
+    navigator.clipboard.writeText(url).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '已复制';
+      setTimeout(() => btn.textContent = orig, 1500);
+    });
+  }
+
+  async function deleteProject(id, name, btn) {
+    if (!confirm(`确定要删除「${name}」吗？此操作不可撤销。`)) return;
+    btn.disabled = true;
+    try {
+      const res = await fetch(`/api/projects/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        loadProjects();
+      } else {
+        alert('删除失败');
+        btn.disabled = false;
+      }
+    } catch {
+      alert('网络错误');
+      btn.disabled = false;
+    }
+  }
+
+  function showToast(msg, type) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = `toast ${type}`;
+  }
+
+  function hideToast() {
+    document.getElementById('toast').className = 'toast';
+  }
+
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  loadProjects();
+</script>
+</body>
+</html>
